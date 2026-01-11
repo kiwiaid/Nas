@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAS100 Risk & Lot Size Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2a9d8f;
+            --primary-dark: #21867a;
+            --secondary: #264653;
+            --accent: #e9c46a;
+            --danger: #e76f51;
+            --success: #2a9d8f;
+            --dark-bg: #121a26;
+            --card-bg: #1a2332;
+            --border-color: #2d3748;
+            --text: #e2e8f0;
+            --text-secondary: #94a3b8;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 2.2rem;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .instrument-info {
+            display: inline-flex;
+            background-color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .instrument-info span {
+            margin: 0 10px;
+        }
+
+        .calculator-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .input-section, .output-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--accent);
+            font-size: 1.4rem;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-icon {
+            font-size: 1.3rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(42, 157, 143, 0.2);
+        }
+
+        .input-with-unit {
+            position: relative;
+        }
+
+        .unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .slider-container {
+            margin-top: 10px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: var(--border-color);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 2px solid var(--dark-bg);
+        }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .output-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s;
+        }
+
+        .output-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .output-card.lot-size {
+            grid-column: 1 / -1;
+            background-color: rgba(42, 157, 143, 0.1);
+            border-color: var(--primary);
+        }
+
+        .output-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .output-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .output-card.lot-size .output-value {
+            font-size: 2.8rem;
+            color: var(--accent);
+        }
+
+        .rr-ratio {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 5px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .warning, .error {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning {
+            background-color: rgba(233, 196, 106, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .error {
+            background-color: rgba(231, 111, 81, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-calculate:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .example-section {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .example-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .example-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 12px 15px;
+            border-radius: 8px;
+        }
+
+        .example-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .example-value {
+            color: var(--text);
+            font-weight: 600;
+            margin-top: 5px;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .calculator-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .output-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .output-card.lot-size {
+                grid-column: 1;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .input-section, .output-section {
+                padding: 20px;
+            }
+            
+            .output-value {
+                font-size: 1.8rem;
+            }
+            
+            .output-card.lot-size .output-value {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-chart-line logo-icon"></i>
+                <h1>NAS100 Risk & Lot Size Calculator</h1>
+            </div>
+            <p class="subtitle">CFD Trading Calculator for NAS100 (US Tech 100 Index)</p>
+            <div class="instrument-info">
+                <span><i class="fas fa-ruler"></i> Point Value: $0.10 per 1.00 lot</span>
+                <span><i class="fas fa-arrow-up-wide-short"></i> Min Lot: 0.01</span>
+                <span><i class="fas fa-shoe-prints"></i> Lot Step: 0.01</span>
+            </div>
+        </header>
+
+        <div class="calculator-container">
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-sliders-h section-icon"></i> Input Parameters</h2>
+                
+                <div class="input-group">
+                    <label for="balance">Account Balance (USD)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="balance" min="1" step="0.01" value="5000">
+                        <span class="unit">USD</span>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="balance-slider" class="slider" min="100" max="100000" step="100" value="5000">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="risk">Risk Percentage (%)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="risk" min="0.01" step="0.01" value="1">
+                        <span class="unit">%</span>
+                    </div>
+                    <div class="slider-container">
+                        <input type="range" id="risk-slider" class="slider" min="0.1" max="10" step="0.1" value="1">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="sl">Stop-Loss Distance (Points)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="sl" min="0.1" step="0.01" value="42.45">
+                        <span class="unit">pts</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="rr">Risk-Reward Ratio</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="rr" min="0.1" step="0.01" value="2.08">
+                        <span class="unit">R:R</span>
+                    </div>
+                </div>
+                
+                <button id="calculate-btn" class="btn-calculate">
+                    <i class="fas fa-calculator"></i> Calculate Position Size
+                </button>
+                
+                <div id="error-message" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>Error: Stop-loss must be greater than zero.</span>
+                </div>
+                
+                <div id="warning-message" class="warning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Warning: Calculated lot size is below minimum (0.01).</span>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title"><i class="fas fa-chart-bar section-icon"></i> Calculation Results</h2>
+                
+                <div class="output-grid">
+                    <div class="output-card lot-size">
+                        <div class="output-label">Recommended Lot Size</div>
+                        <div class="output-value" id="lot-size">0.00</div>
+                        <div class="rr-ratio">
+                            <span>Risk-Reward:</span>
+                            <span id="rr-display">1:2.08</span>
+                        </div>
+                    </div>
+                    
+                    <div class="output-card">
+                        <div class="output-label">Dollar Risk</div>
+                        <div class="output-value" id="dollar-risk">$0.00</div>
+                        <div class="output-label">of Account Balance</div>
+                    </div>
+                    
+                    <div class="output-card">
+                        <div class="output-label">Take-Profit Points</div>
+                        <div class="output-value" id="tp-points">0.00</div>
+                        <div class="output-label">Points from entry</div>
+                    </div>
+                    
+                    <div class="output-card">
+                        <div class="output-label">Expected Profit</div>
+                        <div class="output-value" id="expected-profit">$0.00</div>
+                        <div class="output-label">at Take-Profit</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="example-section">
+            <h3 class="example-title"><i class="fas fa-vial"></i> Example Test Case</h3>
+            <div class="example-details">
+                <div class="example-item">
+                    <div class="example-label">Account Balance</div>
+                    <div class="example-value">$5,000</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Risk Percentage</div>
+                    <div class="example-value">1%</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Stop-Loss Points</div>
+                    <div class="example-value">42.45</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Risk-Reward Ratio</div>
+                    <div class="example-value">1:2.08</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Expected Lot Size</div>
+                    <div class="example-value">≈ 11.78</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Dollar Risk</div>
+                    <div class="example-value">≈ $50</div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">Expected Profit</div>
+                    <div class="example-value">≈ $103.9</div>
+                </div>
+            </div>
+            <button id="load-example" class="btn-calculate" style="max-width: 300px; margin: 0 auto;">
+                <i class="fas fa-arrow-down"></i> Load Example Values
+            </button>
+        </div>
+        
+        <footer>
+            <p>NAS100 Risk & Lot Size Calculator for CFD Trading | Point Value: $0.10 per 1.00 lot | Minimum Lot Size: 0.01</p>
+            <p style="margin-top: 10px;">This tool is for educational purposes only. Trading involves risk of loss.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Instrument configuration - can be modified for other indices
+        const INSTRUMENT_CONFIG = {
+            symbol: "NAS100 / US Tech 100 Index (CFD)",
+            pointValue: 0.10, // $ per 1.00 lot
+            minLotSize: 0.01,
+            lotStep: 0.01,
+            calculationsInPoints: true
+        };
+
+        // DOM elements
+        const balanceInput = document.getElementById('balance');
+        const balanceSlider = document.getElementById('balance-slider');
+        const riskInput = document.getElementById('risk');
+        const riskSlider = document.getElementById('risk-slider');
+        const slInput = document.getElementById('sl');
+        const rrInput = document.getElementById('rr');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const loadExampleBtn = document.getElementById('load-example');
+        
+        // Output elements
+        const lotSizeOutput = document.getElementById('lot-size');
+        const dollarRiskOutput = document.getElementById('dollar-risk');
+        const tpPointsOutput = document.getElementById('tp-points');
+        const expectedProfitOutput = document.getElementById('expected-profit');
+        const rrDisplay = document.getElementById('rr-display');
+        
+        // Message elements
+        const errorMessage = document.getElementById('error-message');
+        const warningMessage = document.getElementById('warning-message');
+
+        // Sync sliders with input fields
+        balanceSlider.addEventListener('input', function() {
+            balanceInput.value = this.value;
+            calculate();
+        });
+        
+        balanceInput.addEventListener('input', function() {
+            balanceSlider.value = this.value;
+            calculate();
+        });
+        
+        riskSlider.addEventListener('input', function() {
+            riskInput.value = this.value;
+            calculate();
+        });
+        
+        riskInput.addEventListener('input', function() {
+            riskSlider.value = this.value;
+            calculate();
+        });
+
+        // Calculate on input changes
+        slInput.addEventListener('input', calculate);
+        rrInput.addEventListener('input', calculate);
+        
+        // Calculate on button click
+        calculateBtn.addEventListener('click', calculate);
+        
+        // Load example values
+        loadExampleBtn.addEventListener('click', function() {
+            balanceInput.value = 5000;
+            balanceSlider.value = 5000;
+            riskInput.value = 1;
+            riskSlider.value = 1;
+            slInput.value = 42.45;
+            rrInput.value = 2.08;
+            calculate();
+        });
+
+        // Main calculation function
+        function calculate() {
+            // Get input values
+            const balance = parseFloat(balanceInput.value) || 0;
+            const riskPercent = parseFloat(riskInput.value) || 0;
+            const slPoints = parseFloat(slInput.value) || 0;
+            const rrRatio = parseFloat(rrInput.value) || 2;
+            
+            // Validate inputs
+            let hasError = false;
+            let hasWarning = false;
+            
+            // Check if stop-loss is zero or negative
+            if (slPoints <= 0) {
+                errorMessage.style.display = 'flex';
+                hasError = true;
+            } else {
+                errorMessage.style.display = 'none';
+                hasError = false;
+            }
+            
+            // Calculate risk amount in dollars
+            const riskAmount = balance * (riskPercent / 100);
+            
+            // Calculate lot size based on the formula:
+            // Lot size = Risk Amount ÷ (Stop-Loss Points × Point Value per lot)
+            let lotSize = riskAmount / (slPoints * INSTRUMENT_CONFIG.pointValue);
+            
+            // Round down to nearest lot step
+            lotSize = Math.floor(lotSize / INSTRUMENT_CONFIG.lotStep) * INSTRUMENT_CONFIG.lotStep;
+            
+            // Check if lot size is below minimum
+            if (lotSize < INSTRUMENT_CONFIG.minLotSize) {
+                warningMessage.style.display = 'flex';
+                hasWarning = true;
+                lotSize = INSTRUMENT_CONFIG.minLotSize;
+            } else {
+                warningMessage.style.display = 'none';
+                hasWarning = false;
+            }
+            
+            // Calculate take-profit points based on risk-reward ratio
+            const tpPoints = slPoints * rrRatio;
+            
+            // Calculate expected profit in dollars
+            // Profit = (Take-Profit Points × Point Value per lot) × Lot Size
+            const expectedProfit = (tpPoints * INSTRUMENT_CONFIG.pointValue) * lotSize;
+            
+            // Update output displays if no error
+            if (!hasError) {
+                // Format lot size to 2 decimal places
+                lotSizeOutput.textContent = lotSize.toFixed(2);
+                
+                // Format dollar values with 2 decimal places
+                dollarRiskOutput.textContent = '$' + riskAmount.toFixed(2);
+                expectedProfitOutput.textContent = '$' + expectedProfit.toFixed(2);
+                
+                // Format take-profit points with 2 decimal places
+                tpPointsOutput.textContent = tpPoints.toFixed(2);
+                
+                // Display risk-reward ratio
+                rrDisplay.textContent = `1:${rrRatio.toFixed(2)}`;
+            } else {
+                // Clear outputs if there's an error
+                lotSizeOutput.textContent = '0.00';
+                dollarRiskOutput.textContent = '$0.00';
+                expectedProfitOutput.textContent = '$0.00';
+                tpPointsOutput.textContent = '0.00';
+                rrDisplay.textContent = '1:2.08';
+                
+                if (hasWarning) {
+                    warningMessage.style.display = 'none';
+                }
+            }
+        }
+
+        // Initialize calculator with default values
+        document.addEventListener('DOMContentLoaded', function() {
+            calculate();
+        });
+    </script>
+</body>
+</html>
